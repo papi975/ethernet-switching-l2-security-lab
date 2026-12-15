@@ -8,11 +8,11 @@
 
 ## 1. Topologie physique
 
-* **Nombre de machines :** 16 machines au total dans la salle (dont 3 machines par segment dans la topologie type du TP)[cite: 1, 2]
-* **Nombre de hubs :** 4 hubs[cite: 1, 2]
-* **Ports utilisés :** 5 (dont ports d'accès PC et port *uplink* / interconnexion selon le câblage)[cite: 2]
-* **Type de câbles :** câbles RJ45 droits (et/ou croisés selon interconnexion des hubs)[cite: 2]
-* **Interconnexion :** raccordement des machines au hub du segment, puis chaînage des hubs entre segments[cite: 2]
+* **Nombre de machines :** 16 machines au total dans la salle (dont 4 machines par segment dans la topologie de la salle)
+* **Nombre de hubs :** 4 hubs
+* **Ports utilisés :** 4 
+* **Type de câbles :** câbles RJ45 droits 
+* **Interconnexion :** raccordement des machines au hub du segment, puis chaînage des hubs entre segments
 
 **Photo / Schéma :**
 
