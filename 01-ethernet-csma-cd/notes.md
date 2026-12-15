@@ -1,51 +1,56 @@
-# 01 — Mise en place Ethernet, adressage IP, CSMA/CD et analyse de trames
+# I — Mise en place et configuration d'un réseau Ethernet
 
-Compte rendu technique et synthèse d'observation du **TP1** (*Mise en place et configuration d'un réseau Ethernet* — Debian en mode console, hubs 3Com SuperStack II, `ifconfig`, `ip`, `ethtool`, `ping`, `tshark`, `arp`)[cite: 1, 2, 3, 4, 5, 6, 7, 8, 9].
-
----
-
-## Captures à réaliser et placer dans `captures/`
-
-Pour documenter rigoureusement ce module sur GitHub, ajoutez les captures suivantes (ou sorties console enregistrées) dans `01-ethernet-csma-cd/captures/` :
-
-1. `01-topologie-salle.png` : schéma de la topologie réelle (4 segments de 3 PCs reliés par câble RJ45 droit à un hub, puis hubs chaînés via port *uplink* ou câble croisé) avec nom d'hôte, adresse IP, adresse MAC et ports utilisés[cite: 1, 2].
-2. `02-ifconfig-ethtool.png` : sortie de `ifconfig <iface>` (adresse IP, masque, broadcast, MAC `ether`, compteur `collisions`) et `ethtool <iface>` (modes supportés, vitesse, duplex)[cite: 4, 5].
-3. `03-ping-intra-et-inter-segment.png` : tests `ping` vers une machine du même segment puis vers une machine d'un autre segment, ainsi que le contenu de `/etc/hosts` et `/etc/network/interfaces`[cite: 5, 6, 7].
-4. `04-tshark-icmp-trames.png` : capture `tshark -x -Y 'icmp'` montrant l'envoi (*Echo request*) et la réponse (*Echo reply*).
-5. `05-tshark-arp-requetes.png` : capture ARP (`tshark -Y arp`) après `arp -d` lors d'un `ping` inter-segments, montrant les requêtes ARP circulant sur l'ensemble de la salle.
-6. `06-collisions-csma-cd.png` : statistiques `ifconfig <iface>` et `ethtool -S <iface>` avant et après trafic simultané sur un segment puis sur les 4 segments interconnectés[cite: 7, 8].
+* **Date :** 25 novembre 2026[cite: 1]
+* **Lieu :** Université du Littoral Côte d'Opale[cite: 1]
+* **Environnement :** Debian / Linux en mode console (`eno1`), concentrateurs 3Com SuperStack II[cite: 1, 2]
 
 ---
 
-## Réponses et analyses techniques
+## 1. Topologie physique
 
-### 1. Topologie réelle de la salle (Section 2)
+* **Nombre de machines :** 16 machines au total dans la salle (dont 3 machines par segment dans la topologie type du TP)[cite: 1, 2]
+* **Nombre de hubs :** 4 hubs[cite: 1, 2]
+* **Ports utilisés :** 5 (dont ports d'accès PC et port *uplink* / interconnexion selon le câblage)[cite: 2]
+* **Type de câbles :** câbles RJ45 droits (et/ou croisés selon interconnexion des hubs)[cite: 2]
+* **Interconnexion :** raccordement des machines au hub du segment, puis chaînage des hubs entre segments[cite: 2]
 
-* Schéma à fournir dans `captures/01-topologie-salle.png` représentant les **4 segments** de **3 machines** chacun raccordés à un hub (câble RJ45 droit), puis reliés en chaîne (`Segment 1 — Segment 2 — Segment 3 — Segment 4`) via port *uplink* (câble droit) ou câble croisé entre ports normaux[cite: 1, 2].
-* Tableau récapitulatif à compléter avec vos valeurs relevées :
+**Photo / Schéma :**
 
-| Segment / Hub | Nom d'hôte (`/etc/hosts`) | Interface | Adresse IP | Adresse MAC (`ether`) | Port Hub / Lien inter-segments |
+<img width="494" height="371" alt="image" src="https://github.com/user-attachments/assets/5ed0bf1b-16af-4165-9bf3-252790d6df3e" />
+
+
+---
+
+## 2. Plan d'adressage
+
+| Machine | Interface | IPv4 | Masque | MAC | Broadcast |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| Segment 1 (Hub 1) | `[pc1-s1]` | `[enp...]` | `[192.168.1.11]` | `[xx:xx:xx:xx:xx:xx]` | Port normal `[1]` / Uplink vers Hub 2 |
-| Segment 1 (Hub 1) | `[pc2-s1]` | `[enp...]` | `[192.168.1.12]` | `[xx:xx:xx:xx:xx:xx]` | Port normal `[2]` |
-| Segment 1 (Hub 1) | `[pc3-s1]` | `[enp...]` | `[192.168.1.13]` | `[xx:xx:xx:xx:xx:xx]` | Port normal `[3]` |
-| Segments 2 à 4 | `[...]` | `[...]` | `[192.168.1.21..43]` | `[...]` | Chaînage Hub 1–2–3–4 |
+| PC15 | `eno1` | `192.168.1.15` | `/27` (`255.255.255.224`) | `f8:b1:56:a4:60:34` | `[192.168.1.31]` |
+| PC14 | `eno1` | `192.168.1.14` | `/27` (`255.255.255.224`) | `[f8:b1:56:a4:60:59]`  | `[192.168.1.31]` |
+| PC16 | `eno1` | `192.168.1.10` | `/27` (`255.255.255.224`) | `f8:b1:56:a4:62:5c` | `[192.168.1.31]` |
+
+
+<img width="451" height="323" alt="image" src="https://github.com/user-attachments/assets/e2e2e8c8-d4bf-44a0-beef-6f36980952db" />
+
 
 ---
 
-### 2. Rôle d'un hub vs switch et domaine de collision (Section 3)
+## 3. Configuration Ethernet
 
-* **Pourquoi un hub est un répéteur :** un hub opère en **couche 1 (physique)** ; il régénère le signal électrique reçu sur un port et le retransmet à l'identique sur tous les autres ports, sans lire l'en-tête Ethernet ni prendre de décision de routage/commutation[cite: 2, 13].
-* **Un seul domaine de collision avec des hubs chaînés :** comme le signal est répété sur tous les ports de chaque hub interconnecté, toutes les machines reliées à cette chaîne partagent le même support physique : si deux émetteurs parlent en même temps, leurs signaux interfèrent sur l'ensemble de la chaîne[cite: 2, 13].
-* **Rôle d'un switch :** un switch opère en **couche 2 (liaison de données)** ; il isole chaque port dans un domaine de collision distinct (lien point à point) et ne retransmet une trame *unicast* que vers le port associé à l'adresse MAC destination.
+* **Speed :** `10Mb/s`
+* **Duplex :** `Half`
+* **Auto-negotiation :** `on`
+* **Link detected :** `yes`
+* **Modes supportés :** `10baseT/Half`, `10baseT/Full`, `100baseT/Half`, `100baseT/Full`, `1000baseT/Full`[cite: 4]
 
----
+<img width="347" height="143" alt="image" src="https://github.com/user-attachments/assets/5260a9b7-c32f-4da8-9399-bfd24ddfb23f" />
 
-### 3. Plan d'adressage, configuration et interface (Section 4)
+<img width="306" height="267" alt="image" src="https://github.com/user-attachments/assets/677b218c-17bd-4f30-9940-f97c41958bdd" />
 
-* **Plan d'adressage et masque :** sur une plage privée de type `192.168.x.0/24` (256 adresses, masque `255.255.255.0`), toutes les machines de la salle partagent le même préfixe réseau afin de communiquer au niveau IP sans routeur, par exemple `192.168.1.0/24` (avec adresses attribuées par segment, par ex. `.11–.13` sur le segment 1, `.21–.23` sur le segment 2, etc.)[cite: 3, 7].
-* **Commandes de configuration manuelle :**
-  ```bash
-  ip a
-  ifconfig [interface] [192.168.1.11] netmask 255.255.255.0 up
-  ifconfig [interface]
+
+
+**Commandes exécutées :**
+
+```bash
+ethtool eno1
+ifconfig eno1
