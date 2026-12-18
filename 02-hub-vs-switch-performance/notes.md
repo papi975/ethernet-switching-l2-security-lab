@@ -72,6 +72,7 @@ En Ethernet partagé (CSMA/CD), la taille minimale de trame (64 octets en-tête 
 
 * **Seuil `1472` / `1473` octets :** `1472` octets correspond à la taille maximale de données UDP entrant dans un datagramme IPv4 de `1500` octets (MTU Ethernet standard moins `20` octets d'en-tête IP et `8` octets d'en-tête UDP) ; au-delà (`1473` octets et plus), la fragmentation IP intervient et modifie le comportement du flux[cite: 12, 15].
 
+<img width="1919" height="900" alt="image" src="https://github.com/user-attachments/assets/6272bab8-7c4c-40e1-aac2-aebf01f38945" />
 
 
 ---
