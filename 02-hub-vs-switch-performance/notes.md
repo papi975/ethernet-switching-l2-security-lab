@@ -72,7 +72,27 @@ En Ethernet partagé (CSMA/CD), la taille minimale de trame (64 octets en-tête 
 
 * **Seuil `1472` / `1473` octets :** `1472` octets correspond à la taille maximale de données UDP entrant dans un datagramme IPv4 de `1500` octets (MTU Ethernet standard moins `20` octets d'en-tête IP et `8` octets d'en-tête UDP) ; au-delà (`1473` octets et plus), la fragmentation IP intervient et modifie le comportement du flux[cite: 12, 15].
 
-> **[Coller ici votre courbe / graphique de débit et vos mesures complémentaires (`10`, `20`, `100`, `1000`, `1472`, `1473`, `2800`, `3000` octets et trafic concurrent)]**[cite: 15]
+<svg viewBox="0 0 720 340" xmlns="http://www.w3.org/2000/svg" style="background:#0f172a;font-family:Arial,sans-serif">
+  <text x="24" y="30" fill="#f8fafc" font-size="15" font-weight="bold">Débit estimé selon la taille UDP (Switch vs Hub — illustration)</text>
+  <line x1="70" y1="280" x2="680" y2="280" stroke="#64748b" stroke-width="1.5" />
+  <line x1="70" y1="60" x2="70" y2="280" stroke="#64748b" stroke-width="1.5" />
+  <line x1="455" y1="60" x2="455" y2="280" stroke="#f59e0b" stroke-dasharray="5,4" stroke-width="1.2" />
+  <text x="460" y="76" fill="#fbbf24" font-size="11">Seuil MTU 1472 -&gt; 1473</text>
+  
+  <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="85,274 125,268 195,232 340,126 450,82 465,148 615,112 665,126" />
+  
+  <polyline fill="none" stroke="#f97316" stroke-width="3" points="85,276 125,272 195,252 340,196 450,186 465,216 615,222 665,232" />
+  <text x="80" y="302" fill="#cbd5e1" font-size="11">10</text>
+  <text x="120" y="302" fill="#cbd5e1" font-size="11">20</text>
+  <text x="188" y="302" fill="#cbd5e1" font-size="11">100</text>
+  <text x="330" y="302" fill="#cbd5e1" font-size="11">1000</text>
+  <text x="425" y="302" fill="#fbbf24" font-size="11">1472</text>
+  <text x="462" y="316" fill="#fbbf24" font-size="11">1473</text>
+  <text x="605" y="302" fill="#cbd5e1" font-size="11">2800</text>
+  <text x="655" y="302" fill="#cbd5e1" font-size="11">3000 (octets)</text>
+  <text x="520" y="48" fill="#38bdf8" font-size="12">— Switch (est.)</text>
+  <text x="612" y="48" fill="#f97316" font-size="12">— Hub (est.)</text>
+</svg>
 
 ---
 
